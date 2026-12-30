@@ -14,11 +14,21 @@ const headers = {
   'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36',
 };
 
+// Gopeed only shows MessageError to the user; any other error is swallowed and
+// Gopeed falls back to downloading the page itself as an HTML file.
+function userError(message) {
+  return typeof MessageError === 'function' ? new MessageError(message) : new Error(message);
+}
+
+// Handles /artworks/123, /en/artworks/123 and trailing #fragments or ?queries.
+function extractArtworkId(url) {
+  const match = url.match(/\/artworks\/([0-9]+)/);
+  return match ? match[1] : null;
+}
+
 async function getImageUrls(url) {
-  const artID = url
-    .split('/')
-    .filter((x) => x !== '')
-    .pop();
+  const artID = extractArtworkId(url);
+  if (!artID) throw userError('Invalid Pixiv URL. Could not extract artwork ID.');
 
   const resp = await fetch(`https://www.pixiv.net/ajax/illust/${artID}/pages?lang=en`, {
     headers: {
@@ -27,9 +37,14 @@ async function getImageUrls(url) {
     },
   });
 
-  if (!resp.ok) throw new Error(`Request failed: ${resp.status}`);
+  if (!resp.ok) {
+    throw userError(`Pixiv request failed with status ${resp.status}. The artwork may be deleted or require login.`);
+  }
 
   const data = await resp.json();
+  if (data.error || !Array.isArray(data.body)) {
+    throw userError(`Pixiv returned an error: ${data.message || 'no pages found'}`);
+  }
   const files = [];
 
   for (const row of data.body) {
@@ -53,4 +68,4 @@ async function getImageUrls(url) {
   return files;
 }
 
-export { getImageUrls };
+export { getImageUrls, extractArtworkId, userError };

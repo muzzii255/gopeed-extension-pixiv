@@ -4,7 +4,7 @@
   "title": "Pixiv Downloader",
   "description": "Download images from Pixiv artworks.",
   "icon": "icons/pixiv.png",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "homepage": "https://github.com/muzzii255/gopeed-extension-pixiv",
   "repository": {
     "url": "https://github.com/muzzii255/gopeed-extension-pixiv"
@@ -13,7 +13,12 @@
     {
       "event": "onResolve",
       "match": {
-        "urls": ["*://www.pixiv.net/*/artworks/*", "*://pixiv.net/*/artworks/*"]
+        "urls": [
+          "*://www.pixiv.net/*/artworks/*",
+          "*://pixiv.net/*/artworks/*",
+          "*://www.pixiv.net/artworks/*",
+          "*://pixiv.net/artworks/*"
+        ]
       },
       "entry": "dist/index.js"
     }
